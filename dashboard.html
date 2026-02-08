@@ -1,0 +1,91 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет | HACCP-Online</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Header -->
+        <header class="dash-header">
+            <div class="user-info">
+                <img src="https://via.placeholder.com/48x48/667eea/ffffff?text=👤" class="avatar" alt="Аватар">
+                <div>
+                    <h2>Админ Панель</h2>
+                    <span class="status">Онлайн • Организация "ПищеПром"</span>
+                </div>
+            </div>
+            <button class="btn-logout" onclick="logout()">Выйти</button>
+        </header>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card green">
+                <div class="stat-icon">📋</div>
+                <h3 data-stat="documents">127</h3>
+                <p>Документов HACCP</p>
+            </div>
+            <div class="stat-card blue">
+                <div class="stat-icon">📊</div>
+                <h3 data-stat="compliance">98%</h3>
+                <p>Соответствие нормам</p>
+            </div>
+            <div class="stat-card orange">
+                <div class="stat-icon">⚠️</div>
+                <h3 data-stat="critical">3</h3>
+                <p>Критические точки</p>
+            </div>
+            <div class="stat-card purple">
+                <div class="stat-icon">📈</div>
+                <h3 data-stat="improvement">+12%</h3>
+                <p>Улучшение за месяц</p>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h4>Температурный контроль (неделя)</h4>
+                <canvas id="tempChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h4>Соответствие по цехам</h4>
+                <canvas id="complianceChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Documents List -->
+        <div class="section">
+            <div class="section-header">
+                <h3>📁 Документы HACCP</h3>
+                <div class="filters">
+                    <select id="docFilter">
+                        <option>Все документы</option>
+                        <option>Журналы контроля</option>
+                        <option>Планы HACCP</option>
+                        <option>Отчеты аудита</option>
+                    </select>
+                    <button class="btn-add" onclick="newDocument()">+ Новый</button>
+                </div>
+            </div>
+
+            <div class="docs-grid" id="docsList">
+                <!-- Документы генерируются JS -->
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <button class="action-btn primary" onclick="generateReport()">📄 Сформировать отчет</button>
+            <button class="action-btn secondary" onclick="exportData()">💾 Экспорт данных</button>
+            <a href="report-sample.pdf" class="action-btn download" download>📥 Скачать образец PDF</a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>

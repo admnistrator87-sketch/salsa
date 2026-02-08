@@ -1,0 +1,8 @@
+﻿[
+  { "id": 1, "title": "Журнал контроля ККТ 01.12.2024", "type": "Журналы контроля", "date": "01.12.2024", "status": "Готов", "file": "pdf/kkt-0112.pdf" },
+  { "id": 2, "title": "План HACCP для мясного цеха", "type": "Планы HACCP", "date": "28.11.2024", "status": "Активен", "file": "pdf/plan-meat.pdf" },
+  { "id": 3, "title": "Акт аудита пищевого блока", "type": "Отчеты аудита", "date": "25.11.2024", "status": "Одобрен", "file": "pdf/audit-food.pdf" },
+  { "id": 4, "title": "Журнал мойки оборудования", "type": "Журналы контроля", "date": "30.11.2024", "status": "Готов", "file": "pdf/wash-3011.pdf" },
+  { "id": 5, "title": "Контроль сырья (молоко)", "type": "Журналы контроля", "date": "29.11.2024", "status": "Требует проверки", "file": "pdf/milk-2911.pdf" },
+  { "id": 6, "title": "HACCP план кондитерского цеха", "type": "Планы HACCP", "date": "20.11.2024", "status": "Активен", "file": "pdf/plan-confectionery.pdf" }
+]
