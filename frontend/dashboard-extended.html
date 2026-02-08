@@ -1,0 +1,386 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="HACCP Online — система управления документами безопасности пищевых продуктов">
+    <title>HACCP Online | Личный кабинет</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dashboard-extended.css">
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Сайдбар -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-shield-alt"></i> HACCP</h2>
+                <p>Online</p>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span>Дашборд</span>
+                </a>
+                <a href="#" class="nav-item" data-page="documents">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Документы</span>
+                    <span class="badge" id="docsCount">0</span>
+                </a>
+                <a href="#" class="nav-item" data-page="editor">
+                    <i class="fas fa-edit"></i>
+                    <span>Редактор</span>
+                </a>
+                <a href="#" class="nav-item" data-page="upload">
+                    <i class="fas fa-upload"></i>
+                    <span>Загрузка</span>
+                </a>
+                <a href="#" class="nav-item" data-page="reports">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Отчеты</span>
+                </a>
+                <a href="#" class="nav-item" data-page="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Настройки</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="avatar" id="userAvatar"></div>
+                    <div>
+                        <div class="username" id="username">Загрузка...</div>
+                        <div class="role" id="userRole"></div>
+                    </div>
+                </div>
+                <button class="btn-logout" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Основной контент -->
+        <main class="main-content">
+            <header class="main-header">
+                <div class="header-left">
+                    <button class="btn-menu" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 id="pageTitle">Дашборд</h1>
+                </div>
+
+                <div class="header-right">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Поиск документов...">
+                    </div>
+
+                    <button class="btn-notifications" onclick="toggleNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge" id="notificationBadge">0</span>
+                    </button>
+
+                    <button class="btn-create" onclick="openCreateModal()">
+                        <i class="fas fa-plus"></i>
+                        Создать
+                    </button>
+                </div>
+            </header>
+
+            <!-- Страницы -->
+            <div class="pages">
+                <!-- Дашборд -->
+                <div id="dashboard" class="page active">
+                    <div class="stats-grid">
+                        <div class="stat-card green">
+                            <div class="stat-icon"><i class="fas fa-file-alt"></i></div>
+                            <div class="stat-value" id="totalDocs">0</div>
+                            <div class="stat-label">Документов</div>
+                        </div>
+                        <div class="stat-card blue">
+                            <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                            <div class="stat-value" id="compliance">0%</div>
+                            <div class="stat-label">Соответствие</div>
+                        </div>
+                        <div class="stat-card orange">
+                            <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                            <div class="stat-value" id="criticalPoints">0</div>
+                            <div class="stat-label">Критические точки</div>
+                        </div>
+                        <div class="stat-card purple">
+                            <div class="stat-icon"><i class="fas fa-tachometer-alt"></i></div>
+                            <div class="stat-value" id="improvement">+0%</div>
+                            <div class="stat-label">Улучшение</div>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <h3>Статистика документов</h3>
+                            <canvas id="docsChart"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <h3>Соответствие по статусам</h3>
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="recent-activity">
+                        <h3>Последняя активность</h3>
+                        <div id="activityList"></div>
+                    </div>
+                </div>
+
+                <!-- Документы -->
+                <div id="documents" class="page">
+                    <div class="page-header">
+                        <h2>Документы</h2>
+                        <div class="filters">
+                            <select id="typeFilter">
+                                <option value="">Все типы</option>
+                                <option value="Журналы контроля">Журналы контроля</option>
+                                <option value="Планы HACCP">Планы HACCP</option>
+                                <option value="Отчеты аудита">Отчеты аудита</option>
+                                <option value="Другое">Другое</option>
+                            </select>
+                            <select id="statusFilter">
+                                <option value="">Все статусы</option>
+                                <option value="Готов">Готов</option>
+                                <option value="Активен">Активен</option>
+                                <option value="Одобрен">Одобрен</option>
+                                <option value="Требует проверки">Требует проверки</option>
+                                <option value="Черновик">Черновик</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="documents-grid" id="documentsGrid">
+                        <!-- Документы будут загружены динамически -->
+                    </div>
+                </div>
+
+                <!-- Редактор -->
+                <div id="editor" class="page">
+                    <div class="editor-container">
+                        <div class="editor-header">
+                            <input type="text" id="docTitle" placeholder="Название документа" class="editor-title">
+                            <div class="editor-meta">
+                                <select id="docType">
+                                    <option value="Журналы контроля">Журналы контроля</option>
+                                    <option value="Планы HACCP">Планы HACCP</option>
+                                    <option value="Отчеты аудита">Отчеты аудита</option>
+                                    <option value="Другое">Другое</option>
+                                </select>
+                                <select id="docStatus">
+                                    <option value="Черновик">Черновик</option>
+                                    <option value="Готов">Готов</option>
+                                    <option value="Активен">Активен</option>
+                                    <option value="Одобрен">Одобрен</option>
+                                    <option value="Требует проверки">Требует проверки</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="quillEditor"></div>
+
+                        <div class="editor-footer">
+                            <div class="editor-tags">
+                                <label>Теги:</label>
+                                <input type="text" id="docTags" placeholder="Введите теги через запятую">
+                            </div>
+                            <div class="editor-actions">
+                                <button class="btn-secondary" onclick="saveDraft()">
+                                    <i class="fas fa-save"></i>
+                                    Сохранить черновик
+                                </button>
+                                <button class="btn-primary" onclick="saveDocument()">
+                                    <i class="fas fa-check"></i>
+                                    Сохранить и опубликовать
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Загрузка файлов -->
+                <div id="upload" class="page">
+                    <div class="upload-container">
+                        <div class="upload-area" id="dropZone">
+                            <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                            <h3>Перетащите файлы сюда</h3>
+                            <p>или нажмите для выбора</p>
+                            <input type="file" id="fileInput" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png">
+                        </div>
+
+                        <div class="upload-list" id="uploadList"></div>
+
+                        <button class="btn-primary" onclick="uploadFiles()" id="uploadBtn">
+                            <i class="fas fa-upload"></i>
+                            Загрузить файлы
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Отчеты -->
+                <div id="reports" class="page">
+                    <h2>Аналитика и отчеты</h2>
+                    <div class="reports-grid">
+                        <div class="report-card">
+                            <h3>Документы по типам</h3>
+                            <canvas id="typeChart"></canvas>
+                        </div>
+                        <div class="report-card">
+                            <h3>Динамика создания</h3>
+                            <canvas id="timelineChart"></canvas>
+                        </div>
+                        <div class="report-card">
+                            <h3>Статусы документов</h3>
+                            <canvas id="statusPieChart"></canvas>
+                        </div>
+                        <div class="report-card">
+                            <h3>Активность пользователей</h3>
+                            <canvas id="activityChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="export-controls">
+                        <button class="btn-export" onclick="exportToPDF()">
+                            <i class="fas fa-file-pdf"></i>
+                            Экспорт в PDF
+                        </button>
+                        <button class="btn-export" onclick="exportToExcel()">
+                            <i class="fas fa-file-excel"></i>
+                            Экспорт в Excel
+                        </button>
+                        <button class="btn-export" onclick="exportToWord()">
+                            <i class="fas fa-file-word"></i>
+                            Экспорт в Word
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Настройки -->
+                <div id="settings" class="page">
+                    <h2>Настройки профиля</h2>
+                    <div class="settings-grid">
+                        <div class="settings-card">
+                            <h3><i class="fas fa-user"></i> Профиль</h3>
+                            <div class="form-group">
+                                <label>Имя пользователя</label>
+                                <input type="text" id="settingsUsername" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="settingsEmail" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label>Организация</label>
+                                <input type="text" id="settingsOrg" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label>Роль</label>
+                                <input type="text" id="settingsRole" disabled>
+                            </div>
+                        </div>
+
+                        <div class="settings-card">
+                            <h3><i class="fas fa-key"></i> Безопасность</h3>
+                            <div class="form-group">
+                                <label>Текущий пароль</label>
+                                <input type="password" id="currentPassword">
+                            </div>
+                            <div class="form-group">
+                                <label>Новый пароль</label>
+                                <input type="password" id="newPassword">
+                            </div>
+                            <div class="form-group">
+                                <label>Подтвердите пароль</label>
+                                <input type="password" id="confirmPassword">
+                            </div>
+                            <button class="btn-primary" onclick="changePassword()">
+                                <i class="fas fa-save"></i>
+                                Сохранить изменения
+                            </button>
+                        </div>
+
+                        <div class="settings-card">
+                            <h3><i class="fas fa-bell"></i> Уведомления</h3>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="emailNotifications" checked>
+                                    Email уведомления
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="pushNotifications" checked>
+                                    Push уведомления
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="smsNotifications">
+                                    SMS уведомления
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Модальные окна -->
+        <div class="modal" id="createModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Создать новый документ</h3>
+                    <button class="close-btn" onclick="closeModal('createModal')">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="create-options">
+                        <button class="option-btn" onclick="createNewDocument('editor')">
+                            <i class="fas fa-edit"></i>
+                            <span>Создать в редакторе</span>
+                            <small>Написать документ с нуля</small>
+                        </button>
+                        <button class="option-btn" onclick="createNewDocument('upload')">
+                            <i class="fas fa-upload"></i>
+                            <span>Загрузить файл</span>
+                            <small>Загрузить существующий документ</small>
+                        </button>
+                        <button class="option-btn" onclick="createNewDocument('template')">
+                            <i class="fas fa-copy"></i>
+                            <span>Из шаблона</span>
+                            <small>Использовать готовый шаблон</small>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="notificationsModal">
+            <div class="modal-content notifications-content">
+                <div class="modal-header">
+                    <h3>Уведомления</h3>
+                    <button class="close-btn" onclick="closeModal('notificationsModal')">&times;</button>
+                </div>
+                <div class="modal-body" id="notificationsList">
+                    <!-- Уведомления будут загружены динамически -->
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="markAllAsRead()">Отметить все как прочитанные</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="toast" id="toast"></div>
+    </div>
+
+    <!-- Подключение библиотек -->
+    <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="dashboard-extended.js"></script>
+</body>
+</html>

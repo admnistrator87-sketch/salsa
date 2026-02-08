@@ -1,37 +1,70 @@
-﻿# HACCP Dashboard (Salsa)
+﻿# HACCP Online (Salsa)
 
-## Запуск локально
+Полный стек: Express + MongoDB + WebSocket + расширенный фронтенд.
+
+## Локальный запуск
 
 1. Убедитесь, что установлен Node.js 18+.
-2. Запустите сервер:
+2. Проверьте `C:\Users\admiM\Desktop\Salsa\.env` (MongoDB URI и JWT).
+3. Установите зависимости:
 
 ```bash
-node server.js
+npm install
 ```
 
-3. Откройте в браузере: `http://localhost:3000`.
+4. Запустите сервер:
 
-## Данные и документы
+```bash
+npm start
+```
 
-- Данные лежат в `data/*.json`.
-- PDF-документы лежат в `pdf/`.
-- Образец отчета: `report-sample.pdf`.
+5. Откройте в браузере:
 
-## API
+- `http://localhost:3000` (страница входа)
+- `http://localhost:3000/dashboard-extended.html`
 
-- `GET /api/stats`
-- `GET /api/documents`
-- `GET /api/temperature`
-- `GET /api/compliance`
-- `GET /api/report`
+## Переменные окружения
+
+Список в `C:\Users\admiM\Desktop\Salsa\.env.example`:
+
+- `MONGODB_URI`
+- `JWT_SECRET`
+- `SMTP_HOST`
+- `SMTP_PORT`
+- `SMTP_USER`
+- `SMTP_PASS`
+
+`C:\Users\admiM\Desktop\Salsa\.env` добавлен в `.gitignore` и не попадет в репозиторий.
 
 ## Деплой на Render
 
-1. Инициализируйте Git и запушьте в репозиторий (GitHub/GitLab).
-2. В Render создайте новый Web Service и подключите репозиторий.
-3. Render использует `render.yaml` автоматически:
-   - build: `npm install`
-   - start: `npm start`
+1. Подключите репозиторий `admnistrator87-sketch/salsa`.
+2. Render использует `render.yaml` автоматически.
+3. В панели Render задайте переменные окружения:
+   - `MONGODB_URI`
+   - `JWT_SECRET`
+   - `SMTP_HOST`
+   - `SMTP_PORT`
+   - `SMTP_USER`
+   - `SMTP_PASS`
 4. После деплоя откройте выданный Render URL.
 
-Если хотите, могу настроить домен и HTTPS.
+## Структура
+
+```
+Salsa/
+├── server.js
+├── package.json
+├── render.yaml
+├── .env.example
+├── frontend/
+│   ├── index.html
+│   ├── login.html
+│   ├── login.css
+│   ├── login.js
+│   ├── dashboard-extended.html
+│   ├── dashboard-extended.css
+│   └── dashboard-extended.js
+├── uploads/
+└── pdf/
+```
