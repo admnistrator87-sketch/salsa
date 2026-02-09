@@ -170,6 +170,8 @@ const parseList = (value) => {
   return [];
 };
 
+const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 const getTransporter = () => {
   if (!process.env.SMTP_HOST || !process.env.SMTP_USER) {
     return nodemailer.createTransport({ jsonTransport: true });
@@ -316,8 +318,12 @@ app.post("/api/auth/login", async (req, res) => {
       return res.status(400).json({ error: "Введите имя пользователя и пароль" });
     }
 
+    const escaped = escapeRegex(username.trim());
     const user = await User.findOne({
-      $or: [{ username }, { email: username }]
+      $or: [
+        { username: new RegExp(`^${escaped}$`, "i") },
+        { email: new RegExp(`^${escaped}$`, "i") }
+      ]
     });
     if (!user) {
       return res.status(401).json({ error: "Неверное имя пользователя или пароль" });
